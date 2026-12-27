@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;src:url(/src/400Regular.woff) format("woff");font-weight:400}
+@font-face{font-family:Inter;src:url(/src/700Bold.woff) format("woff");font-weight:700}
+:root{--bg:#090e15;--cyan:#2ad8ee;--green:#4ae1ac;--red:#ff8b92;--white:#f4f7fb;--muted:#9cabbc}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:Inter,sans-serif;color:var(--white);-webkit-font-smoothing:antialiased}
+.layer{position:absolute;inset:0;display:none}
+.glow{position:absolute;inset:0;background:radial-gradient(900px 500px at 50% 55%,#0a2a36 0%,transparent 70%)}
+/* hook */
+#hook .lines{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.big{font-weight:700;font-size:128px;letter-spacing:-.05em;line-height:1.05}
+#h2{color:var(--cyan)}
+/* reveal */
+#car{position:absolute;right:-60px;top:0;height:1080px;width:1150px;object-fit:cover;object-position:72% center;
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,black 40%);mask-image:linear-gradient(to right,transparent 0%,black 40%)}
+#revealText{position:absolute;left:150px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:34px}
+.brand{display:flex;align-items:center;gap:26px;font-weight:700;font-size:150px;letter-spacing:-.05em;line-height:1}
+.brand img{width:150px;height:150px}
+.tag{font-size:66px;font-weight:700;letter-spacing:-.04em;color:var(--white)}
+.tag b{color:var(--cyan)}
+/* app */
+#cam{position:absolute;left:0;top:0;width:1600px;height:2000px;transform-origin:0 0}
+#cam iframe{width:1600px;height:2000px;border:0;display:block;background:var(--bg)}
+.vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 220px 60px #090e15}
+.scrim{position:absolute;inset:0;pointer-events:none;opacity:0}
+#scrimTop{background:linear-gradient(#090e15 0%,#090e15ee 22%,transparent 40%)}
+#scrimBot{background:linear-gradient(transparent 55%,#090e15ee 75%,#090e15 100%)}
+#scrimLeft{background:linear-gradient(to right,#090e15 0%,#090e15f2 44%,transparent 62%)}
+.cap{position:absolute;font-weight:700;font-size:76px;letter-spacing:-.045em;line-height:1.08;opacity:0}
+.cap em{font-style:normal;color:var(--cyan)}
+#c1{left:0;right:0;text-align:center;top:800px}
+#c2{left:0;right:0;text-align:center;top:120px}
+#c3{left:130px;width:760px;top:360px;font-size:84px}
+/* outro */
+#outro .col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px}
+#outro .brand{font-size:130px}#outro .brand img{width:130px;height:130px}
+.sub{font-size:58px;font-weight:700;letter-spacing:-.035em;color:var(--white)}
+.url{font-size:44px;color:var(--cyan);border:2px solid #2ad8ee66;border-radius:18px;padding:14px 34px;background:#0c1c26;letter-spacing:-.01em}
+#fade{position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none}
+</style></head>
+<body>
+<div class="layer" id="hook"><div class="glow"></div><div class="lines">
+  <div class="big" id="h1">900 kr. for 300 kWh.</div>
+  <div class="big" id="h2">Billigt eller dyrt?</div></div></div>
+
+<div class="layer" id="reveal"><div class="glow"></div><img id="car" src="/src/id3.webp" alt="">
+  <div id="revealText">
+    <div class="brand" id="rb"><img src="/src/mark.svg" alt="">Ladeblik</div>
+    <div class="tag" id="rt">Kan <b>Clever</b> betale sig?</div>
+  </div></div>
+
+<div class="layer" id="app">
+  <div id="cam"><iframe id="frame" src="/index.html?demo=1"></iframe></div>
+  <div class="vig"></div>
+  <div class="scrim" id="scrimBot"></div><div class="scrim" id="scrimTop"></div><div class="scrim" id="scrimLeft"></div>
+  <div class="cap" id="c1">Se din reelle <em>kWh-pris.</em></div>
+  <div class="cap" id="c2">Ret et tal. Se forskellen <em>med det samme.</em></div>
+  <div class="cap" id="c3">Sammenlign med de udbydere, <em>du vælger.</em></div>
+</div>
+
+<div class="layer" id="outro"><div class="glow"></div><div class="col">
+  <div class="brand" id="ob"><img src="/src/mark.svg" alt="">Ladeblik</div>
+  <div class="sub" id="os">Ingen konto. Dine tal bliver i browseren.</div>
+  <div class="url" id="ou">cleverudregn.dll.wtf</div></div></div>
+<div id="fade"></div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const easeOut=x=>1-Math.pow(1-x,3);
+const easeIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+// element enters over [a,a+d], leaves over [b,b+d2]
+function pop(el,t,a,b=1e9,dy=40,d=.32,d2=.2){
+  const i=easeOut(prog(t,a,a+d)), o=easeOut(prog(t,b,b+d2));
+  el.style.opacity=i*(1-o);
+  el.style.transform=`translateY(${(1-i)*dy - o*dy*.5}px)`;
+}
+function show(id,on){$(id).style.display=on?'block':'none'}
+// camera keyframes: [time, cx, cy, scale, px, py]
+const K=[
+ [6.0, 800,450,1.20, 960,540],
+ [7.6, 800,305,1.45, 960,470],
+ [9.8, 800,305,1.50, 960,470],
+ [10.4,570,569,2.10, 960,600],
+ [14.8,570,569,2.18, 960,600],
+ [15.4,1211,1040,1.85,1380,560],
+ [18.0,1211,1040,1.92,1380,560],
+];
+function cam(t){
+  let a=K[0],b=K[0];
+  for(let i=0;i<K.length-1;i++){ if(t>=K[i][0]){a=K[i];b=K[i+1];} }
+  if(t>=K[K.length-1][0]){a=b=K[K.length-1];}
+  const f=a===b?0:easeIO(prog(t,a[0],b[0]));
+  const v=a.map((x,i)=>x+(b[i]-x)*f);
+  const [,cx,cy,s,px,py]=v;
+  $('cam').style.transform=`translate(${px-cx*s}px,${py-cy*s}px) scale(${s})`;
+}
+let lastVal=null;
+function typing(t){
+  const doc=$('frame').contentDocument; if(!doc) return;
+  const f=doc.querySelector('#tableSlot input[data-index="0"]'); if(!f) return;
+  const want=t<11.0?'300,0':t<11.25?'2':t<11.5?'20':'200';
+  if(f.value!==want||lastVal!==want){ f.value=want; f.dispatchEvent(new Event('input',{bubbles:true})); lastVal=want; }
+  const sel=t>=10.75&&t<13.5;
+  f.style.outline=sel?'2px solid #2ad8ee':'';f.style.outlineOffset=sel?'3px':'';
+  f.closest('.field').style.boxShadow=sel?'0 0 24px #2ad8ee55':'';
+  const avg=doc.getElementById('average'); const g=prog(t,7.4,8.0)*(1-prog(t,9.6,10.0));
+  avg.style.textShadow=g?`0 0 ${28*g}px rgba(42,216,238,${0.75*g})`:'';
+}
+window.setTime=function(t){
+  show('hook',t<3); show('reveal',t>=3&&t<6); show('app',t>=6&&t<18); show('outro',t>=18);
+  // dips through background at scene cuts
+  const dips=[3,6,18]; let fo=0;
+  for(const c of dips){ if(t>=c-.2&&t<c) fo=Math.max(fo,prog(t,c-.2,c)); if(t>=c&&t<c+.25) fo=Math.max(fo,1-prog(t,c,c+.25)); }
+  $('fade').style.opacity=fo;
+  if(t<3){ pop($('h1'),t,.05); pop($('h2'),t,1.0); }
+  else if(t<6){
+    pop($('rb'),t,3.05,1e9,50); pop($('rt'),t,3.45,1e9,40);
+    const c=$('car'); c.style.opacity=easeOut(prog(t,3.0,3.8)); c.style.transform=`scale(${1.08-0.06*prog(t,3,6)}) translateX(${(1-easeOut(prog(t,3,4)))*60}px)`;
+  } else if(t<18){
+    cam(t); typing(t);
+    pop($('c1'),t,7.2,9.65,30); pop($('c2'),t,10.3,14.65,30); pop($('c3'),t,15.35,1e9,30);
+    $('scrimBot').style.opacity=prog(t,7.0,7.4)*(1-prog(t,9.7,10.1));
+    $('scrimTop').style.opacity=prog(t,10.1,10.4)*(1-prog(t,14.7,15.0));
+    $('scrimLeft').style.opacity=prog(t,15.0,15.4);
+  } else {
+    pop($('ob'),t,18.05,1e9,50); pop($('os'),t,18.45); pop($('ou'),t,18.85);
+  }
+};
+window.ready=async()=>{
+  await document.fonts.ready;
+  const fr=$('frame');
+  while(!fr.contentDocument||!fr.contentDocument.querySelector('#tableSlot input')) await new Promise(r=>setTimeout(r,50));
+  await fr.contentDocument.fonts.ready;
+  for(const img of [...document.images,...fr.contentDocument.images]) if(!img.complete) await new Promise(r=>{img.onload=img.onerror=r});
+  await new Promise(r=>setTimeout(r,300));
+  return true;
+};
+</script></body></html>

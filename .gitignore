@@ -10,3 +10,9 @@
 .DS_Store
 Thumbs.db
 node_modules/
+
+# /brag intermediate render files
+brag-output/work/frames/
+brag-output/work/stills/
+brag-output/work/*.png
+brag-output/work/*.wav
